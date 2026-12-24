@@ -8,9 +8,6 @@ jobs:
   host:
     runs-on: ubuntu-latest
 
-    env:
-      ngrokauthtoken: ${{ secrets.NGROKAUTHTOKEN }}
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,6 +26,19 @@ jobs:
 
       - name: Download modpack
         run: bash download-modpack.sh
+
+      - name: Install NeoForge
+        run: |
+          mkdir -p server
+          cd server
+
+          wget -O neoforge-installer.jar \
+          https://maven.neoforged.net/releases/net/neoforged/neoforge/21.1.268/neoforge-21.1.268-installer.jar
+
+          java -jar neoforge-installer.jar --installServer
+
+          chmod +x run.sh
+
       - name: Prepare server mods
         run: |
           mkdir -p server/mods
@@ -38,59 +48,55 @@ jobs:
             | grep -Eiv 'BetterAdvancements|MouseTweaks|notenoughanimations|sodium|enchdesc|player-animation-lib' \
             > server-mods.txt
 
-          echo "=== MODS SELECIONADOS PARA O SERVIDOR ==="
-          cat server-mods.txt
-
-          echo "=== QUANTIDADE ==="
-          wc -l < server-mods.txt
-          
-      - name: Copy world and server files
-        run: |
-          echo "=== COPIANDO MODS ==="
-
           while IFS= read -r file; do
             name="${file##*/}"
             unzip -p modpack/modpack.zip "$file" > "server/mods/$name"
           done < server-mods.txt
 
-          echo "=== COPIANDO CONFIGURACOES ==="
-          unzip -oq modpack/modpack.zip 'SIRIRICAS/config/*' -d temp-modpack
+          echo "Mods copiados:"
+          find server/mods -name '*.jar' | wc -l
+
+      - name: Copy world and configurations
+        run: |
+          mkdir -p server/world
+
+          unzip -oq modpack/modpack.zip \
+            'SIRIRICAS/config/*' \
+            'SIRIRICAS/defaultconfigs/*' \
+            -d temp-modpack
+
           cp -a temp-modpack/SIRIRICAS/config server/
 
-          echo "=== COPIANDO MUNDO ==="
-          mkdir -p server/world
+          if [ -d temp-modpack/SIRIRICAS/defaultconfigs ]; then
+            cp -a temp-modpack/SIRIRICAS/defaultconfigs server/
+          fi
+
           unzip -oq modpack/modpack.zip \
             'SIRIRICAS/saves/webnamorades sriricudos/*' \
             -d temp-world
 
-          cp -a "temp-world/SIRIRICAS/saves/webnamorades sriricudos/." server/world/
+          cp -a \
+            "temp-world/SIRIRICAS/saves/webnamorades sriricudos/." \
+            server/world/
 
           echo "=== VERIFICACAO ==="
           echo "Mods: $(find server/mods -name '*.jar' | wc -l)"
           echo "Arquivos do mundo: $(find server/world -type f | wc -l)"
-          ls -lah server/world/level.dat
+          test -f server/world/level.dat
 
-      - name: Separate client and server mods
+      - name: Configure world
         run: |
-          echo "=== MODS DO PACOTE ==="
-          unzip -Z1 modpack/modpack.zip | grep '^SIRIRICAS/mods/.*\.jar$' | sort
+          touch server/server.properties
 
-          echo "=== TOTAL ==="
-          unzip -Z1 modpack/modpack.zip | grep -c '^SIRIRICAS/mods/.*\.jar$'
+          if grep -q '^level-name=' server/server.properties; then
+            sed -i 's/^level-name=.*/level-name=world/' server/server.properties
+          else
+            echo 'level-name=world' >> server/server.properties
+          fi
 
-          echo "=== METADADOS ==="
-          unzip -p modpack/modpack.zip SIRIRICAS/minecraftinstance.json
-      - name: Inspect modpack
-        run: |
-          echo "=== MODS ==="
-          unzip -Z1 modpack/modpack.zip | grep '^SIRIRICAS/mods/' | head -100
-
-          echo "=== MUNDO SALVO ==="
-          unzip -Z1 modpack/modpack.zip | grep '^SIRIRICAS/saves/'
-
-          echo "=== CONFIGURACOES ==="
-          unzip -Z1 modpack/modpack.zip | grep '^SIRIRICAS/defaultconfigs/' | head -30
-
-          echo "=== QUANTIDADE DE MODS ==="
-          unzip -Z1 modpack/modpack.zip | grep -c '^SIRIRICAS/mods/.*\.jar$'
-
+      - name: Upload prepared server
+        uses: actions/upload-artifact@v4
+        with:
+          name: neoforge-server-1.21.1
+          path: server/
+          retention-days: 3
