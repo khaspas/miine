@@ -1,3 +1,4 @@
+
 name: Minecraft Server
 
 on:
@@ -6,9 +7,10 @@ on:
 jobs:
   host:
     runs-on: ubuntu-latest
+
     env:
       ngrokauthtoken: ${{ secrets.NGROKAUTHTOKEN }}
-  
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -16,53 +18,20 @@ jobs:
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '21'
 
-      - name: Unpack custom zip
-        id: unpack
-        run: 'chmod +x * && ./unpack-custom-zip.sh'
-
-      - name: Download artifact
-        if: steps.unpack.outputs.zip_unpacked != 'true'
-        continue-on-error: true
-        uses: dawidd6/action-download-artifact@v2
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          workflow: server.yml
-          path: ./
-          workflow_conclusion: completed
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip python3-pip
+          python3 -m pip install --user --break-system-packages gdown
 
       - name: Download modpack
         run: bash download-modpack.sh
 
-      - name: Setup server
-        run: ./setup-auto-mc.sh
+      - name: Inspect modpack
+        run: |
+          echo "Arquivos encontrados:"
+          unzip -l modpack/modpack.zip | head -40
 
-      - name: Setup tunnel
-        run: ./setup-tunnel.sh
-      - name: Run server
-        run: ./run-mc.sh
-      - name: Upload artifact
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v2
-        with:
-          name: server
-          path: |
-                server
-                !*ngrok*
-                !server/logs
-                !server/*mixin*
-                !server/*fabric*
-                !server/*server*.jar
-                !server/*forge*
-                !server/cache
-                !server/libraries
-      - name: Remove custom zip
-        if: always()
-        run: 'test -f server.zip && rm server.zip || exit 0'
-      - name: Push change
-        if: always()
-        uses: stefanzweifel/git-auto-commit-action@v4
-        with:
-          file_pattern: server.zip
