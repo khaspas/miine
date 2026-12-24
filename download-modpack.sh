@@ -1,13 +1,12 @@
-
 #!/bin/bash
 set -e
 
 FILE_ID="1FFXjl_egat0WH3BCfFo51ZVcXo_bVnSL"
 
-mkdir -p modpack
-cd modpack
-
 pip install gdown
-gdown "https://drive.google.com/uc?id=$FILE_ID" -O modpack.zip
 
-unzip -o modpack.zip
+mkdir -p modpack
+gdown "https://drive.google.com/uc?id=$FILE_ID" -O modpack/modpack.zip
+
+echo "Conteúdo do ZIP:"
+unzip -l modpack/modpack.zip | head -40
