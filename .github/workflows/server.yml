@@ -30,8 +30,18 @@ jobs:
       - name: Download modpack
         run: bash download-modpack.sh
 
+     
       - name: Inspect modpack
         run: |
-          echo "Arquivos encontrados:"
-          unzip -l modpack/modpack.zip | head -40
+          echo "=== MODS ==="
+          unzip -Z1 modpack/modpack.zip | grep '^SIRIRICAS/mods/' | head -100
+
+          echo "=== MUNDO SALVO ==="
+          unzip -Z1 modpack/modpack.zip | grep '^SIRIRICAS/saves/'
+
+          echo "=== CONFIGURACOES ==="
+          unzip -Z1 modpack/modpack.zip | grep '^SIRIRICAS/defaultconfigs/' | head -30
+
+          echo "=== QUANTIDADE DE MODS ==="
+          unzip -Z1 modpack/modpack.zip | grep -c '^SIRIRICAS/mods/.*\.jar$'
 
