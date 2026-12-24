@@ -30,7 +30,7 @@ jobs:
       - name: Download modpack
         run: bash download-modpack.sh
      
-            - name: Find modpack metadata
+      - name: Find modpack metadata
         run: |
           echo "=== ARQUIVOS MANIFEST ==="
           unzip -Z1 modpack/modpack.zip | grep -i 'manifest.json' || true
