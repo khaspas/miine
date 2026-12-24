@@ -94,6 +94,32 @@ jobs:
             echo 'level-name=world' >> server/server.properties
           fi
 
+          
+      - name: Test NeoForge startup
+        working-directory: server
+        timeout-minutes: 6
+        run: |
+          echo "eula=true" > eula.txt
+          chmod +x run.sh
+
+          echo "=== INICIANDO SERVIDOR ==="
+
+          set +e
+          timeout --signal=INT --kill-after=30s 180s ./run.sh nogui 2>&1 | tee server-test.log
+          status=${PIPESTATUS[0]}
+          set -e
+
+          echo "=== RESULTADO DO TESTE ==="
+
+          if grep -q "Done (" server-test.log; then
+            echo "SERVIDOR INICIOU COM SUCESSO!"
+          else
+            echo "SERVIDOR NAO CONSEGUIU INICIAR."
+            tail -100 server-test.log
+            exit 1
+          fi
+
+
       - name: Upload prepared server
         uses: actions/upload-artifact@v4
         with:
