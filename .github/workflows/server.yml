@@ -29,7 +29,15 @@ jobs:
 
       - name: Download modpack
         run: bash download-modpack.sh
-    
+      - name: Generate mod list
+        run: |
+          unzip -Z1 modpack/modpack.zip \
+            | grep '^SIRIRICAS/mods/.*\.jar$' \
+            | sed 's|SIRIRICAS/mods/||' \
+            | sort > mod-list.txt
+
+          echo "=== LISTA DE MODS ==="
+          cat mod-list.txt
       - name: Separate client and server mods
         run: |
           echo "=== MODS DO PACOTE ==="
