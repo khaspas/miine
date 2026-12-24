@@ -30,14 +30,16 @@ jobs:
       - name: Download modpack
         run: bash download-modpack.sh
      
-      - name: Check NeoForge version
+            - name: Find modpack metadata
         run: |
-          echo "=== VERSAO DO MINECRAFT E NEOFORGE ==="
-          unzip -p modpack/modpack.zip manifest.json | python -c '
-          import json,sys
-          data=json.load(sys.stdin)
-          print("Minecraft:", data["minecraft"]["version"])
-          print("Modloader:", data["minecraft"]["modLoaders"])
+          echo "=== ARQUIVOS MANIFEST ==="
+          unzip -Z1 modpack/modpack.zip | grep -i 'manifest.json' || true
+
+          echo "=== ARQUIVOS DE CONFIGURACAO ==="
+          unzip -Z1 modpack/modpack.zip | grep -Ei 'neoforge|forge|minecraftinstance|modrinth.index' | head -50
+
+          echo "=== PASTAS PRINCIPAIS ==="
+          unzip -Z1 modpack/modpack.zip | cut -d/ -f1 | sort -u
           '
      
       - name: Inspect modpack
