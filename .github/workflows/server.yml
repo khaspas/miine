@@ -29,7 +29,16 @@ jobs:
 
       - name: Download modpack
         run: bash download-modpack.sh
-
+     
+      - name: Check NeoForge version
+        run: |
+          echo "=== VERSAO DO MINECRAFT E NEOFORGE ==="
+          unzip -p modpack/modpack.zip manifest.json | python -c '
+          import json,sys
+          data=json.load(sys.stdin)
+          print("Minecraft:", data["minecraft"]["version"])
+          print("Modloader:", data["minecraft"]["modLoaders"])
+          '
      
       - name: Inspect modpack
         run: |
