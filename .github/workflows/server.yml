@@ -29,15 +29,20 @@ jobs:
 
       - name: Download modpack
         run: bash download-modpack.sh
-      - name: Generate mod list
+      - name: Prepare server mods
         run: |
+          mkdir -p server/mods
+
           unzip -Z1 modpack/modpack.zip \
             | grep '^SIRIRICAS/mods/.*\.jar$' \
-            | sed 's|SIRIRICAS/mods/||' \
-            | sort > mod-list.txt
+            | grep -Eiv 'BetterAdvancements|MouseTweaks|notenoughanimations|sodium|enchdesc|player-animation-lib' \
+            > server-mods.txt
 
-          echo "=== LISTA DE MODS ==="
-          cat mod-list.txt
+          echo "=== MODS SELECIONADOS PARA O SERVIDOR ==="
+          cat server-mods.txt
+
+          echo "=== QUANTIDADE ==="
+          wc -l < server-mods.txt
       - name: Separate client and server mods
         run: |
           echo "=== MODS DO PACOTE ==="
