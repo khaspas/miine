@@ -29,13 +29,17 @@ jobs:
 
       - name: Download modpack
         run: bash download-modpack.sh
-     
-      - name: Read modpack metadata
+    
+      - name: Separate client and server mods
         run: |
-          echo "=== METADADOS DO MODPACK ==="
+          echo "=== MODS DO PACOTE ==="
+          unzip -Z1 modpack/modpack.zip | grep '^SIRIRICAS/mods/.*\.jar$' | sort
+
+          echo "=== TOTAL ==="
+          unzip -Z1 modpack/modpack.zip | grep -c '^SIRIRICAS/mods/.*\.jar$'
+
+          echo "=== METADADOS ==="
           unzip -p modpack/modpack.zip SIRIRICAS/minecraftinstance.json
-          '
-     
       - name: Inspect modpack
         run: |
           echo "=== MODS ==="
