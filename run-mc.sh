@@ -1,4 +1,16 @@
-. ./settings.cfg
+
+#!/bin/bash
 cd server
-echo "eula=true">eula.txt
-java -Xmx1024M -Xms1024M -jar "$jar" nogui
+
+echo "eula=true" > eula.txt
+
+chmod +x run.sh
+./run.sh nogui
+
+#!/bin/bash
+cd server
+
+echo "eula=true" > eula.txt
+
+chmod +x run.sh
+./run.sh nogui
