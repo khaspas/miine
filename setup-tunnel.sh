@@ -1,6 +1,10 @@
+
 . ./settings.cfg
-[[ -z "$method" ]] && [[ -z "$ngrokauthtoken" ]] || method=ngrok
-[[ -z "$method" ]] && method=playit
+
+if [[ -z "$method" ]]; then
+  method=playit
+fi
+
 case $method in
 ngrok)
 [[ -z "$ngrokauthtoken" ]] && echo "no authtoken?" && exit 1
