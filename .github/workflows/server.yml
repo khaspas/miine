@@ -30,16 +30,10 @@ jobs:
       - name: Download modpack
         run: bash download-modpack.sh
      
-      - name: Find modpack metadata
+      - name: Read modpack metadata
         run: |
-          echo "=== ARQUIVOS MANIFEST ==="
-          unzip -Z1 modpack/modpack.zip | grep -i 'manifest.json' || true
-
-          echo "=== ARQUIVOS DE CONFIGURACAO ==="
-          unzip -Z1 modpack/modpack.zip | grep -Ei 'neoforge|forge|minecraftinstance|modrinth.index' | head -50
-
-          echo "=== PASTAS PRINCIPAIS ==="
-          unzip -Z1 modpack/modpack.zip | cut -d/ -f1 | sort -u
+          echo "=== METADADOS DO MODPACK ==="
+          unzip -p modpack/modpack.zip SIRIRICAS/minecraftinstance.json
           '
      
       - name: Inspect modpack
