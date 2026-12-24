@@ -43,6 +43,33 @@ jobs:
 
           echo "=== QUANTIDADE ==="
           wc -l < server-mods.txt
+          
+      - name: Copy world and server files
+        run: |
+          echo "=== COPIANDO MODS ==="
+
+          while IFS= read -r file; do
+            name="${file##*/}"
+            unzip -p modpack/modpack.zip "$file" > "server/mods/$name"
+          done < server-mods.txt
+
+          echo "=== COPIANDO CONFIGURACOES ==="
+          unzip -oq modpack/modpack.zip 'SIRIRICAS/config/*' -d temp-modpack
+          cp -a temp-modpack/SIRIRICAS/config server/
+
+          echo "=== COPIANDO MUNDO ==="
+          mkdir -p server/world
+          unzip -oq modpack/modpack.zip \
+            'SIRIRICAS/saves/webnamorades sriricudos/*' \
+            -d temp-world
+
+          cp -a "temp-world/SIRIRICAS/saves/webnamorades sriricudos/." server/world/
+
+          echo "=== VERIFICACAO ==="
+          echo "Mods: $(find server/mods -name '*.jar' | wc -l)"
+          echo "Arquivos do mundo: $(find server/world -type f | wc -l)"
+          ls -lah server/world/level.dat
+
       - name: Separate client and server mods
         run: |
           echo "=== MODS DO PACOTE ==="
