@@ -8,28 +8,37 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ngrokauthtoken: ${{ secrets.NGROKAUTHTOKEN }}
+  
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
-        - name: Setup Java 21
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
-         distribution: 'temurin'
-        java-version: '21'
+          distribution: 'temurin'
+          java-version: '21'
+
       - name: Unpack custom zip
         id: unpack
         run: 'chmod +x * && ./unpack-custom-zip.sh'
+
       - name: Download artifact
         if: steps.unpack.outputs.zip_unpacked != 'true'
         continue-on-error: true
         uses: dawidd6/action-download-artifact@v2
         with:
-              github_token: ${{secrets.GITHUB_TOKEN}}
-              workflow: server.yml
-              path: ./
-              workflow_conclusion: completed
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          workflow: server.yml
+          path: ./
+          workflow_conclusion: completed
+
+      - name: Download modpack
+        run: bash download-modpack.sh
+
       - name: Setup server
         run: ./setup-auto-mc.sh
+
       - name: Setup tunnel
         run: ./setup-tunnel.sh
       - name: Run server
